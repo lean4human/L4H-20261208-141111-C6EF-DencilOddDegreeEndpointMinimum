@@ -24,6 +24,30 @@
           "value": "该比较确定每个固定参数下符号多项式在整个区间上的最小值，涵盖映射阈值两侧的参数。"
         }
       },
+      "review": {
+        "boundary_cases": "The target includes α = 2 and both endpoints x = −1 and x = 1. The comparison is reflexive at x = −1, and at α = 2 only the first lag can contribute, giving equality for every x. For 0 ≤ j ≤ n, each denominator factor 1−α−n+i with 0 ≤ i < j is at most −α. This and j! > 0 ensure that the coefficient quotient is evaluated at a nonzero denominator.",
+        "correspondence": {
+          "conclusion": "For every choice of n, α and x in those domains, the polynomial evaluated at −1 is at most its value at x.",
+          "correspondence": "The range of j in dencilBeta is 0 through n−k−1, so j+1 runs from 1 through n−k. In dencilQ the summation variable runs from 0 through n−2, so the lag is k+1 and the Chebyshev index is k. Reversing the sides of the printed ≥ gives the Lean ≤.",
+          "definitions": "Use the rising factorial and factorial quotient from (1.1) to obtain c_j. For each lag, sum the products of the positive-degree coefficients with that lag, then negate. Multiply each signed lag correlation by its lag and the second-kind Chebyshev polynomial with index one smaller.",
+          "hypotheses": "The degree n is an odd natural number with 3 ≤ n. The parameters α and x are real, with 1 < α ≤ 2 and −1 ≤ x ≤ 1.",
+          "reviewer": "site-review-TfIc1Mit4ZDlqFckOYZgfsVMx4KFaJQEV65LE0fD5uk",
+          "scope": "J. A. D. Miuran Dencil proposed Conjecture 24.1 in arXiv:2612.04540v1, dated 2 December 2026. Dencil proves the degree-three case in §8 and the degree 5, 7 and 9 cases in §9. Section 10 gives equality at α = 2, and Theorem 23.1 gives the minimum at the single parameter α_n for each odd n. The cited TrureTuring revision supplies the full parameter and comparison intervals in odd degrees 3 through 25, degrees 67, 69 and 71, and odd degrees at least 77. The following question in §24 concerns coefficients of the endpoint polynomial C_n of Proposition 12.5.",
+          "source_statement": "Dencil's Conjecture 24.1, §24, p. 42 of arXiv:2612.04540v1."
+        },
+        "dependencies": "The Lean target uses Mathlib's ascPochhammer, factorial, and polynomial Chebyshev.U. Its proposition is definitionally equal to the pinned TrureTuring DencilEndpointMinimum.conjecture.",
+        "domains": "The degree n is an odd natural number with 3 ≤ n. The parameters α and x are real, with 1 < α ≤ 2 and −1 ≤ x ≤ 1.",
+        "evidence": {
+          "audit_sha256": "1de65b42a275304418de2704679e773333d15066fe212a2ea89f1c2a59f91ff9",
+          "owner_pull_request": 1,
+          "proposal_sha256": "e27f86a0a60acbd4a1655b5e4039ae879388ae0cc352729153695b8cfa71ec71"
+        },
+        "nonvacuity": "For example, n = 3, α = 3/2 and x = 0 satisfy all the hypotheses. Each eligible n has a full interval of such parameters and comparison points.",
+        "preparer": "site-publication-f19e3b545387abb45fafabc3a21a226e354bef5e",
+        "reviewer": "site-review-TfIc1Mit4ZDlqFckOYZgfsVMx4KFaJQEV65LE0fD5uk",
+        "source_sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f",
+        "target_digest": "11e6e327e3e4f9cffcbcb9ef384f87bd0abc8544fdb59b4e1ab4ddbc529eb945"
+      },
       "source": {
         "authors": [
           "J. A. D. Miuran Dencil"
@@ -34,7 +58,7 @@
         "revision": "f19e3b545387abb45fafabc3a21a226e354bef5e",
         "sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "11e6e327e3e4f9cffcbcb9ef384f87bd0abc8544fdb59b4e1ab4ddbc529eb945"
     }
   }

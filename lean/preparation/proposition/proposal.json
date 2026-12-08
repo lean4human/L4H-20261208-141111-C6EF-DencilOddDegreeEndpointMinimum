@@ -1,0 +1,93 @@
+{
+  "clauses": [
+    {
+      "excerpt": "c_j=\\frac{(-\\alpha)_j(-n)_j}{(1-\\alpha-n)_j\\,j!}\\quad(0\\le j\\le n),",
+      "id": "terminating-coefficients",
+      "lean_fragment": "  (ascPochhammer ℝ j).eval (-α) * (ascPochhammer ℝ j).eval (-(n : ℝ)) /\n    ((ascPochhammer ℝ j).eval (1 - α - n) * (j.factorial : ℝ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\beta_k=-\\sum_{j=1}^{n-k}c_jc_{j+k},",
+      "id": "negative-lag-correlation",
+      "lean_fragment": "  -(∑ j ∈ range (n - k), dencilCoeff α n (j + 1) * dencilCoeff α n (j + 1 + k))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Q_{\\alpha,n}(x)=\\sum_{k=1}^{n-1} k\\beta_k U_{k-1}(x).",
+      "id": "sign-polynomial",
+      "lean_fragment": "  ∑ k ∈ range (n - 1),\n    C (((k : ℝ) + 1) * dencilBeta α n (k + 1)) * Polynomial.Chebyshev.U ℝ (k : ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $n\\ge 3$ be any odd integer and let $\\alpha$ be any real number with $1<\\alpha\\le 2$. For every real $x\\in[-1,1]$, Dencil’s sign polynomial satisfies\n\n$$Q_{\\alpha,n}(-1)\\le Q_{\\alpha,n}(x).$$",
+      "id": "full-endpoint-comparison",
+      "lean_fragment": "  ∀ (n : ℕ) (α x : ℝ), Odd n → 3 ≤ n → 1 < α → α ≤ 2 →\n    -1 ≤ x → x ≤ 1 → (dencilQ α n).eval (-1) ≤ (dencilQ α n).eval x",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f19e3b545387abb45fafabc3a21a226e354bef5e",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses the full odd-degree comparison by evaluating a real polynomial built from the terminating coefficient array and the Chebyshev basis.",
+      "credit": "J. A. D. Miuran Dencil proposed Conjecture 24.1 in arXiv:2612.04540v1, dated 2 December 2026. Dencil proves the degree-three case in §8 and the degree 5, 7 and 9 cases in §9. Section 10 gives equality at α = 2, and Theorem 23.1 gives the minimum at the single parameter α_n for each odd n. The cited TrureTuring revision supplies the full parameter and comparison intervals in odd degrees 3 through 25, degrees 67, 69 and 71, and odd degrees at least 77.",
+      "motivation": "Locating the minimum determines the worst value of the sign polynomial over the entire comparison interval, for each eligible parameter.",
+      "statement": "Let $n\\ge 3$ be any odd integer and let $\\alpha$ be any real number with $1<\\alpha\\le 2$. For every real $x\\in[-1,1]$, Dencil’s sign polynomial satisfies\n\n$$Q_{\\alpha,n}(-1)\\le Q_{\\alpha,n}(x).$$",
+      "title": "Dencil’s Conjecture 24.1 on the Odd-Degree Endpoint Minimum"
+    },
+    "zh": {
+      "contribution": "用终止超几何多项式的系数与第二类切比雪夫多项式定义实多项式，并保留原猜想的全部奇数次数与实数区间。",
+      "credit": "J. A. D. Miuran Dencil 在 2026 年 12 月 2 日的 arXiv:2612.04540v1 提出猜想 24.1。原文第 8 节与第 9 节分别处理 3 次和 5、7、9 次，第 10 节给出 α = 2 的等式，定理 23.1 处理每个奇数次数的临界参数。TrureTuring 在所引固定提交中证明了 3 至 25 的奇数次数、67、69、71 次及从 77 起的奇数次数在完整区间上的比较。",
+      "motivation": "确定最小值所在的端点，就能对每个允许的参数直接求得符号多项式在整个比较区间上的最小值。",
+      "statement": "对任意奇整数 $n\\ge 3$、任意实数 $1<\\alpha\\le 2$ 及任意实数 $x\\in[-1,1]$，Dencil 的符号多项式满足\n\n$$Q_{\\alpha,n}(-1)\\le Q_{\\alpha,n}(x).$$",
+      "title": "Dencil 猜想 24.1：奇数次符号多项式的端点最小性"
+    }
+  },
+  "repository": "lean4human/L4H-20261208-141111-C6EF-DencilOddDegreeEndpointMinimum",
+  "review_scope": {
+    "boundary_cases": "The target includes α = 2 and both endpoints x = −1 and x = 1. The comparison is reflexive at x = −1, and at α = 2 only the first lag can contribute, giving equality for every x. For 0 ≤ j ≤ n, each denominator factor 1−α−n+i with 0 ≤ i < j is at most −α. This and j! > 0 ensure that the coefficient quotient is evaluated at a nonzero denominator.",
+    "correspondence": {
+      "conclusion": "For every choice of n, α and x in those domains, the polynomial evaluated at −1 is at most its value at x.",
+      "correspondence": "The range of j in dencilBeta is 0 through n−k−1, so j+1 runs from 1 through n−k. In dencilQ the summation variable runs from 0 through n−2, so the lag is k+1 and the Chebyshev index is k. Reversing the sides of the printed ≥ gives the Lean ≤.",
+      "definitions": "Use the rising factorial and factorial quotient from (1.1) to obtain c_j. For each lag, sum the products of the positive-degree coefficients with that lag, then negate. Multiply each signed lag correlation by its lag and the second-kind Chebyshev polynomial with index one smaller.",
+      "hypotheses": "The degree n is an odd natural number with 3 ≤ n. The parameters α and x are real, with 1 < α ≤ 2 and −1 ≤ x ≤ 1.",
+      "reviewer": "site-review-TfIc1Mit4ZDlqFckOYZgfsVMx4KFaJQEV65LE0fD5uk",
+      "scope": "J. A. D. Miuran Dencil proposed Conjecture 24.1 in arXiv:2612.04540v1, dated 2 December 2026. Dencil proves the degree-three case in §8 and the degree 5, 7 and 9 cases in §9. Section 10 gives equality at α = 2, and Theorem 23.1 gives the minimum at the single parameter α_n for each odd n. The cited TrureTuring revision supplies the full parameter and comparison intervals in odd degrees 3 through 25, degrees 67, 69 and 71, and odd degrees at least 77. The following question in §24 concerns coefficients of the endpoint polynomial C_n of Proposition 12.5.",
+      "source_statement": "Dencil's Conjecture 24.1, §24, p. 42 of arXiv:2612.04540v1."
+    },
+    "dependencies": "The Lean target uses Mathlib's ascPochhammer, factorial, and polynomial Chebyshev.U. Its proposition is definitionally equal to the pinned TrureTuring DencilEndpointMinimum.conjecture.",
+    "domains": "The degree n is an odd natural number with 3 ≤ n. The parameters α and x are real, with 1 < α ≤ 2 and −1 ≤ x ≤ 1.",
+    "nonvacuity": "For example, n = 3, α = 3/2 and x = 0 satisfy all the hypotheses. Each eligible n has a full interval of such parameters and comparison points.",
+    "preparer": "site-publication-f19e3b545387abb45fafabc3a21a226e354bef5e",
+    "reviewer": "site-review-TfIc1Mit4ZDlqFckOYZgfsVMx4KFaJQEV65LE0fD5uk",
+    "source_sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f",
+    "target_digest": "11e6e327e3e4f9cffcbcb9ef384f87bd0abc8544fdb59b4e1ab4ddbc529eb945"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "J. A. D. Miuran Dencil"
+    ],
+    "locator": "§24, Conjecture 24.1 (Odd-degree endpoint minimum), PDF p. 42. Coefficients in §1.4, (1.1), pp. 3–4. Sign polynomial in §§5 and 19, pp. 9 and 29.",
+    "path": "README.md",
+    "prior_credit": "Dencil proves the degree-three comparison in §8, equality at α = 2 in §10, and the comparison at the unique odd-degree threshold in Theorem 23.1. At the cited fixed revision, TrureTuring proves the full comparison in odd degrees 3 through 25, in degrees 67, 69 and 71, and in all odd degrees at least 77. Among the cited results, odd degrees 27 through 65 and degrees 73 and 75 still lack a comparison for every α and x in the required intervals.",
+    "revision": "f19e3b545387abb45fafabc3a21a226e354bef5e",
+    "sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f"
+  },
+  "source_digest": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f",
+  "sources": {
+    "README.md": {
+      "sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Basic.Real.Basic\nimport Mathlib.RingTheory.Polynomial.Chebyshev\nimport Mathlib.RingTheory.Polynomial.Pochhammer\n\nopen Finset Polynomial\nopen scoped BigOperators\n\n/-- Coefficients of the terminating hypergeometric polynomial, as in (1.1). -/\nnoncomputable def dencilCoeff (α : ℝ) (n j : ℕ) : ℝ :=\n  (ascPochhammer ℝ j).eval (-α) * (ascPochhammer ℝ j).eval (-(n : ℝ)) /\n    ((ascPochhammer ℝ j).eval (1 - α - n) * (j.factorial : ℝ))\n\n/-- The negative of the lag correlation of the nonconstant coefficients. -/\nnoncomputable def dencilBeta (α : ℝ) (n k : ℕ) : ℝ :=\n  -(∑ j ∈ range (n - k), dencilCoeff α n (j + 1) * dencilCoeff α n (j + 1 + k))\n\n/-- The sign polynomial of Section 5, with lag `k + 1` multiplying `U_k`. -/\nnoncomputable def dencilQ (α : ℝ) (n : ℕ) : ℝ[X] :=\n  ∑ k ∈ range (n - 1),\n    C (((k : ℝ) + 1) * dencilBeta α n (k + 1)) * Polynomial.Chebyshev.U ℝ (k : ℤ)\n\n/-- Dencil's Conjecture 24.1 over its full original domain. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (α x : ℝ), Odd n → 3 ≤ n → 1 < α → α ≤ 2 →\n    -1 ≤ x → x ≤ 1 → (dencilQ α n).eval (-1) ≤ (dencilQ α n).eval x\n",
+    "state": "preparing",
+    "target_digest": "11e6e327e3e4f9cffcbcb9ef384f87bd0abc8544fdb59b4e1ab4ddbc529eb945"
+  },
+  "target_id": "proposition"
+}
