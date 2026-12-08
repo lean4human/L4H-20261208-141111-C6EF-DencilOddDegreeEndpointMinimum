@@ -9,5 +9,33 @@
   "harness_revision": "e23bd358a985e46c85333ec5d51cdba90b7c58e2",
   "repository": "lean4human/L4H-20261208-141111-C6EF-DencilOddDegreeEndpointMinimum",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $n\\ge 3$ be any odd integer and let $\\alpha$ be any real number with $1<\\alpha\\le 2$. For every real $x\\in[-1,1]$, Dencil’s sign polynomial satisfies\n\n$$Q_{\\alpha,n}(-1)\\le Q_{\\alpha,n}(x).$$",
+          "title": "Dencil’s Conjecture 24.1 on the Odd-Degree Endpoint Minimum",
+          "value": "The comparison gives the minimum of the sign polynomial over the entire interval for each fixed parameter, including parameters on either side of the mapping threshold."
+        },
+        "zh": {
+          "statement": "对任意奇整数 $n\\ge 3$、任意实数 $1<\\alpha\\le 2$ 及任意实数 $x\\in[-1,1]$，Dencil 的符号多项式满足\n\n$$Q_{\\alpha,n}(-1)\\le Q_{\\alpha,n}(x).$$",
+          "title": "Dencil 猜想 24.1：奇数次符号多项式的端点最小性",
+          "value": "该比较确定每个固定参数下符号多项式在整个区间上的最小值，涵盖映射阈值两侧的参数。"
+        }
+      },
+      "source": {
+        "authors": [
+          "J. A. D. Miuran Dencil"
+        ],
+        "locator": "§24, Conjecture 24.1 (Odd-degree endpoint minimum), PDF p. 42. Coefficients in §1.4, (1.1), pp. 3–4. Sign polynomial in §§5 and 19, pp. 9 and 29.",
+        "path": "README.md",
+        "prior_credit": "Dencil proves the degree-three comparison in §8, equality at α = 2 in §10, and the comparison at the unique odd-degree threshold in Theorem 23.1. At the cited fixed revision, TrureTuring proves the full comparison in odd degrees 3 through 25, in degrees 67, 69 and 71, and in all odd degrees at least 77. Among the cited results, odd degrees 27 through 65 and degrees 73 and 75 still lack a comparison for every α and x in the required intervals.",
+        "revision": "f19e3b545387abb45fafabc3a21a226e354bef5e",
+        "sha256": "d6c79cfe0f866fd89c2e8388e6e6ed0df5f6e64bf6db9109013018cda6c4a21f"
+      },
+      "state": "preparing",
+      "target_digest": "11e6e327e3e4f9cffcbcb9ef384f87bd0abc8544fdb59b4e1ab4ddbc529eb945"
+    }
+  }
 }
