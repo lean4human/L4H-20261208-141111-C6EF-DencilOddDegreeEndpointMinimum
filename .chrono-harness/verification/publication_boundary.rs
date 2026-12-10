@@ -125,7 +125,7 @@ fn verify_boundary() {
     // same inputs to the fixed candidate.
     let projection_bytes = include_bytes!("../../tools/tbook/publication_boundary.py");
     let acceptance_bytes = include_bytes!("../../tools/ci/harness_accept.py");
-    let sources: [(&str, &[u8]); 22] = [
+    let sources: [(&str, &[u8]); 23] = [
         ("tools/node/viz-server.mjs", include_bytes!("../../tools/node/viz-server.mjs")),
         ("tools/tests/viz_server_hub.mjs", include_bytes!("../../tools/tests/viz_server_hub.mjs")),
         (PROJECTION, projection_bytes),
@@ -148,6 +148,7 @@ fn verify_boundary() {
         ("lean/engineering/paper_workflows.py", include_bytes!("../../lean/engineering/paper_workflows.py")),
         (".github/workflows/paper-proof.yml", include_bytes!("../../.github/workflows/paper-proof.yml")),
         (".github/workflows/paper-publish.yml", include_bytes!("../../.github/workflows/paper-publish.yml")),
+        ("lean/targets.json", include_bytes!("../../lean/targets.json")),
     ];
     for (path, bytes) in sources {
         assert_eq!(std::fs::read(path).expect(path).as_slice(), bytes, "{path} differs from the compiled input");
