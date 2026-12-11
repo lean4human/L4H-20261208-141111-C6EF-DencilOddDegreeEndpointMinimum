@@ -1,4 +1,5 @@
 """Prove guards read from the installed Mathesis workflows using the host Verus."""
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -10,6 +11,7 @@ HOST = Path(__file__).resolve().parents[2]
 WORKFLOWS = HOST / ".github/workflows"
 PROOF = WORKFLOWS / "paper-proof.yml"
 PUBLISH = WORKFLOWS / "paper-publish.yml"
+REGISTRY = HOST / "lean/targets.json"
 
 # Each input denotes the result of the corresponding Actions comparison on the
 # actual payload. Complementary comparisons share one input. String folding,
@@ -140,7 +142,21 @@ def step_guards(name, job, policies, unconditional=()):
         raise ValueError(f"Missing {name} steps {policies.keys() - seen}")
 
 
-def source(proof, publish):
+def check_checker_revision(jobs, revision):
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("lean/targets.json must pin the full Mathesis commit")
+    for job_name, job in jobs.items():
+        refs = [
+            step["with"].get("ref")
+            for step in job["steps"]
+            if step.get("uses", "").startswith("actions/checkout@")
+            and step.get("with", {}).get("repository") == "the-omega-institute/mathesis"
+        ]
+        if refs != [revision]:
+            raise ValueError(f"{job_name} must check out Mathesis exactly once at {revision}, got {refs}")
+
+
+def source(proof, publish, revision):
     def require(value, explanation):
         if not value:
             raise ValueError(explanation)
@@ -158,6 +174,9 @@ def source(proof, publish):
     admission, check, fork = (jobs[k] for k in ("admission", "check", "fork_precheck"))
     preserve = publish["jobs"]["preserve"]
     initial = jobs["initial"]
+    check_checker_revision({
+        "admission": admission, "check": check, "fork_precheck": fork, "preserve": preserve,
+    }, revision)
     require(initial["permissions"] == {"contents": "read"} and
             initial["outputs"] == {"preparation": '${{ steps.registry.outputs.preparation }}'} and
             initial["steps"][0]["id"] == "registry", "unexpected publication registry input or permissions")
@@ -186,7 +205,7 @@ def source(proof, publish):
             and origin["env"]["ORIGIN_EVENT"] == '${{ github.event.workflow_run.event }}'
             and origin["env"]["PR_NUMBER"] == '${{ github.event.pull_request.number }}',
             "publisher uses a different run or attempt")
-    script = origin["run"].splitlines()
+    script = [line for line in origin["run"].splitlines() if not line.lstrip().startswith("#")]
     require(script[0] == "set -euo pipefail" and script[1] == 'if [[ "$GITHUB_EVENT_NAME" == pull_request_target ]]; then'
             and script[script.index("fi") + 1:] == [
         'case "$ORIGIN_EVENT" in',
@@ -195,12 +214,19 @@ def source(proof, publish):
         "  *) exit 1 ;;",
         "esac",
         'produced=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ORIGIN_RUN/attempts/$ORIGIN_ATTEMPT/jobs?per_page=100" |',
-        """  jq -r --arg step "$evidence_step" 'any(.jobs[];""",
-        f'    .name == "{check["name"]}" and .conclusion == "success" and',
-        '    any(.steps[]; .name == $step and .conclusion == "success") and',
-        f"""    any(.steps[]; .name == "{evidence_step["name"]}" and .conclusion == "success"))')""",
+        """  jq -r --arg step "$evidence_step" '""",
+        '    def needs_receipt_publisher($evidence_step):',
+        f'      [.jobs[] | select(.name == "{check["name"]}")] |',
+        '      if length != 1 then true',
+        '      else .[0] |',
+        '        (.conclusion == "skipped" or',
+        '         any(.steps[]?;',
+        f'           (.name == $evidence_step or .name == "{evidence_step["name"]}") and',
+        '           .conclusion == "skipped")) | not',
+        '      end;',
+        """    needs_receipt_publisher($step)')""",
         'echo "produced=$produced" >> "$GITHUB_OUTPUT"',
-    ], "publisher must select successful original proof or elaboration and upload")
+    ], "publisher must defer unknown step results to the original proof or elaboration verifier")
     policies = [
         guard("initial", initial, INITIAL),
         *step_guards("initial", initial, {"Identify a generated publication awaiting source review": "prior"}),
@@ -231,7 +257,8 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="paper-workflows-") as temp:
         path = Path(temp) / "installed.rs"
         proof, publish = [yaml.load(f.read_bytes(), Loader=WorkflowLoader) for f in (PROOF, PUBLISH)]
-        path.write_text(source(proof, publish), encoding="utf-8")
+        revision = json.loads(REGISTRY.read_bytes())["harness_revision"]
+        path.write_text(source(proof, publish, revision), encoding="utf-8")
         subprocess.run([HOST / ".chrono-harness/bin/verus", "--crate-type=lib", "--no-cheating",
                         "--no-external-by-default", path], cwd=temp, check=True)
 
